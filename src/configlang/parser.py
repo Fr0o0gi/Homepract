@@ -3,8 +3,8 @@
 import ast
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from operator import add, mul, sub
+from pathlib import Path
 
 from lark import Lark, Transformer, UnexpectedInput
 from lark.exceptions import VisitError
@@ -67,6 +67,9 @@ class _Evaluator(Transformer):
             raise ConfigEvaluationError(f"Неизвестная константа: {name}")
         return deepcopy(self.constants[name])
 
+    def sort_arg(self, children):
+        return children[0]
+
     def sort_call(self, children):
         argument = children[0]
         if not isinstance(argument, list):
@@ -79,6 +82,9 @@ class _Evaluator(Transformer):
         if not all(isinstance(item, Decimal) for item in argument):
             raise ConfigEvaluationError("sort() поддерживает только массивы чисел")
         return sorted(argument)
+
+    def expression(self, children):
+        return children[0]
 
     def expr(self, children):
         return self._fold(children, {"+": add, "-": sub})
