@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homepract-configlang"
+version = "1.0.0"
+description = "Учебный конфигурационный язык с преобразованием в XML"
+requires-python = ">=3.10"
+dependencies = ["lark>=1.1,<2.0"]
+
+[project.scripts]
+configlang = "configlang.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+configlang = ["grammar.lark"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

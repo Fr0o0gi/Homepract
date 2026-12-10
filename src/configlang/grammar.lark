@@ -1,0 +1,40 @@
+start: item*
+
+?item: const_decl
+     | value
+
+const_decl: "var" NAME value ";"
+
+?value: DECIMAL                 -> number
+      | STRING                  -> string
+      | array
+      | object
+      | expression
+
+array: "[" [value (";" value)*] "]"
+object: "{" [pair*] "}"
+pair: NAME "=" value
+
+expression: "|" expr "|"
+?expr: term (ADD_OP term)*
+?term: factor (MUL_OP factor)*
+?factor: INT                    -> integer
+       | NAME                   -> const_ref
+       | "sort" "(" sort_arg ")" -> sort_call
+       | "(" expr ")"
+sort_arg: array
+        | NAME
+
+NAME: /[A-Z]+/
+DECIMAL.2: /[+-]?\d+\.\d+/
+INT: /[+-]?\d+/
+STRING: /'(?:[^'\\]|\\.)*'/
+ADD_OP: "+" | "-"
+MUL_OP: "*"
+
+LINE_COMMENT: /![^\n]*/
+BLOCK_COMMENT: /<!--[\s\S]*?-->/
+%ignore LINE_COMMENT
+%ignore BLOCK_COMMENT
+%import common.WS
+%ignore WS
