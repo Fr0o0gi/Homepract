@@ -36,7 +36,7 @@ def test_constant_declarations_and_all_arithmetic_operators():
     var B |A + 2|;
     var C |B - 3|;
     var D |C * 2|;
-    D
+    |D|
     """
     assert parse_config(source) == [Decimal("14.0")]
 
