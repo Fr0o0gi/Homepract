@@ -22,6 +22,7 @@ def build_argument_parser():
 
 
 def _write_atomically(destination, content):
+    """Записывает содержимое через временный файл и атомарную замену."""
     path = Path(destination)
     temporary_path = None
     try:
@@ -44,7 +45,12 @@ def main(argv=None):
         values = parse_config(sys.stdin.read())
         xml_content = to_xml(values)
         _write_atomically(arguments.output, xml_content)
-    except (ConfigSyntaxError, ConfigEvaluationError, OSError, TypeError) as error:
+    except (
+        ConfigSyntaxError,
+        ConfigEvaluationError,
+        OSError,
+        TypeError,
+    ) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
     return 0

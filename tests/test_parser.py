@@ -32,6 +32,20 @@ def test_arrays_and_dictionaries_can_be_nested():
     ]
 
 
+def test_empty_document_arrays_and_dictionaries():
+    """Проверяет допустимые пустые документ, массив и словарь."""
+    assert parse_config("") == []
+    assert parse_config("[] {}") == [[], {}]
+
+
+def test_signed_decimal_numbers():
+    """Проверяет положительную и отрицательную формы десятичных чисел."""
+    assert parse_config("+1.5 -0.25") == [
+        Decimal("1.5"),
+        Decimal("-0.25"),
+    ]
+
+
 def test_constant_declarations_and_all_arithmetic_operators():
     """Проверяет объявления и три арифметические операции."""
     source = """
@@ -42,6 +56,14 @@ def test_constant_declarations_and_all_arithmetic_operators():
     |D|
     """
     assert parse_config(source) == [Decimal("14.0")]
+
+
+def test_expression_operator_precedence_and_parentheses():
+    """Проверяет приоритет умножения и явную группировку."""
+    assert parse_config("|2 + 3 * 4 - 5| |(2 + 3) * 4|") == [
+        Decimal("9"),
+        Decimal("20"),
+    ]
 
 
 def test_sort_accepts_array_constant_and_inline_array():
@@ -55,6 +77,11 @@ def test_sort_accepts_array_constant_and_inline_array():
         [Decimal("1.0"), Decimal("2.0"), Decimal("3.0")],
         [Decimal("4.0"), Decimal("9.0")],
     ]
+
+
+def test_sort_accepts_empty_array():
+    """Проверяет сортировку пустого массива."""
+    assert parse_config("|sort([])|") == [[]]
 
 
 def test_constants_are_available_only_after_declaration():
@@ -75,6 +102,12 @@ def test_sort_rejects_non_numeric_values():
     """Проверяет ограничение sort() на числовые массивы."""
     with pytest.raises(ConfigEvaluationError, match="только массивы чисел"):
         parse_config("|sort(['a'; 'b'])|")
+
+
+def test_sort_rejects_unknown_constant():
+    """Проверяет сообщение об неизвестной константе в sort()."""
+    with pytest.raises(ConfigEvaluationError, match="Неизвестная константа"):
+        parse_config("|sort(MISSING)|")
 
 
 def test_invalid_syntax_reports_line_and_column():
