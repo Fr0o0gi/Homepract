@@ -5,6 +5,7 @@ from xml.etree import ElementTree as ET
 
 
 def _value_tag(value):
+    """Возвращает имя XML-тега для поддерживаемого типа значения."""
     if isinstance(value, Decimal):
         return "number"
     if isinstance(value, str):
@@ -17,6 +18,7 @@ def _value_tag(value):
 
 
 def _append_value(parent, value):
+    """Добавляет значение и его вложенные элементы к XML-родителю."""
     element = ET.SubElement(parent, _value_tag(value))
     if isinstance(value, Decimal):
         element.text = str(value)
