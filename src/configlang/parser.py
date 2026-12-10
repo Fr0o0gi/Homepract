@@ -46,8 +46,8 @@ class _Evaluator(Transformer):
         return ast.literal_eval(str(children[0]))
 
     def array(self, children):
-        """Собирает элементы массива в список."""
-        return list(children)
+        """Собирает элементы массива в список, включая пустой массив."""
+        return [item for item in children if item is not None]
 
     def pair(self, children):
         """Возвращает пару ключ-значение словаря."""
