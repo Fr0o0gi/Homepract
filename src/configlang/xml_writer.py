@@ -16,17 +16,16 @@ def _value_tag(value):
     raise TypeError(f"Неподдерживаемый тип значения: {type(value).__name__}")
 
 
-def _append_value(parent, value, tag=None, name=None):
-    element = ET.SubElement(parent, tag or _value_tag(value))
-    if name is not None:
-        element.set("name", name)
+def _append_value(parent, value):
+    element = ET.SubElement(parent, _value_tag(value))
     if isinstance(value, Decimal):
         element.text = str(value)
     elif isinstance(value, str):
         element.text = value
     elif isinstance(value, list):
         for item in value:
-            _append_value(element, item, tag="item")
+            wrapper = ET.SubElement(element, "item")
+            _append_value(wrapper, item)
     elif isinstance(value, dict):
         for key, item in value.items():
             entry = ET.SubElement(element, "entry", {"name": key})
@@ -45,6 +44,7 @@ def to_xml(values):
     """
     root = ET.Element("configuration")
     for value in values:
-        _append_value(root, value, tag="item")
+        wrapper = ET.SubElement(root, "item")
+        _append_value(wrapper, value)
     ET.indent(root, space="  ")
     return ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
